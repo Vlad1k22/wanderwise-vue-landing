@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="WanderWise - интерактивный лендинг сервиса для планирования коротких поездок."
+    />
+    <title>WanderWise | Планировщик поездок</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app" v-cloak>
+      <header class="site-header">
+        <a class="brand" href="#top" aria-label="WanderWise">
+          <span class="brand__mark">W</span>
+          <span>WanderWise</span>
+        </a>
+
+        <button
+          class="icon-button menu-button"
+          type="button"
+          @click="menuOpen = !menuOpen"
+          :aria-expanded="menuOpen.toString()"
+          aria-label="Открыть меню"
+        >
+          <span v-if="menuOpen">×</span>
+          <span v-else>☰</span>
+        </button>
+
+        <nav class="site-nav" :class="{ 'site-nav--open': menuOpen }" aria-label="Основная навигация">
+          <a href="#planner" @click="menuOpen = false">Планировщик</a>
+          <a href="#routes" @click="menuOpen = false">Маршруты</a>
+          <a href="#reviews" @click="menuOpen = false">Отзывы</a>
+          <a href="#contact" @click="menuOpen = false">Заявка</a>
+        </nav>
+      </header>
+
+      <main id="top">
+        <section class="hero">
+          <div class="hero__content">
+            <p class="eyebrow">Маршруты выходного дня</p>
+            <h1>Собери поездку на выходные за пару минут</h1>
+            <p>
+              WanderWise подбирает короткий маршрут, оценивает бюджет и помогает выбрать формат отдыха:
+              природа, городская прогулка или гастро-день.
+            </p>
+            <div class="hero__actions">
+              <a class="button button--primary" href="#planner">Подобрать маршрут</a>
+              <a class="button button--secondary" href="#routes">Посмотреть идеи</a>
+            </div>
+          </div>
+
+          <figure class="hero__media">
+            <img src="./src/assets/hero-travel.png" alt="Телефон с маршрутом путешествия рядом с рюкзаком" />
+          </figure>
+        </section>
+
+        <section class="stats-band" aria-label="Преимущества сервиса">
+          <article>
+            <strong>12</strong>
+            <span>готовых сценариев</span>
+          </article>
+          <article>
+            <strong>{{ averageBudget }}</strong>
+            <span>средний бюджет</span>
+          </article>
+          <article>
+            <strong>2 мин</strong>
+            <span>личный план поездки</span>
+          </article>
+        </section>
+
+        <section id="planner" class="section planner-layout">
+          <div>
+            <div class="section-heading">
+              <span>Интерактив</span>
+              <h2>Мини-планировщик поездки</h2>
+            </div>
+            <p class="section-copy">
+              Выбери город, настроение и число путешественников. Планировщик сразу покажет бюджет,
+              длительность и подходящие точки маршрута.
+            </p>
+          </div>
+
+          <div class="planner-card">
+            <fieldset>
+              <legend>Куда едем?</legend>
+              <div class="segmented-control">
+                <button
+                  v-for="city in cities"
+                  :key="city.name"
+                  type="button"
+                  :class="{ active: selectedCity.name === city.name }"
+                  @click="selectedCity = city"
+                >
+                  {{ city.name }}
+                </button>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Настроение</legend>
+              <label class="select-field">
+                <span>Формат отдыха</span>
+                <select v-model="selectedMood">
+                  <option v-for="mood in moods" :key="mood" :value="mood">{{ mood }}</option>
+                </select>
+              </label>
+            </fieldset>
+
+            <label class="range-field">
+              <span>Путешественников: {{ travelers }}</span>
+              <input v-model.number="travelers" type="range" min="1" max="5" />
+            </label>
+
+            <div class="trip-summary">
+              <div>
+                <span>Итого</span>
+                <strong>{{ tripTotal }}</strong>
+              </div>
+              <div>
+                <span>Длительность</span>
+                <strong>{{ selectedCity.days }} дня</strong>
+              </div>
+            </div>
+
+            <ol class="timeline">
+              <li v-for="point in currentPlan" :key="point">{{ point }}</li>
+            </ol>
+          </div>
+        </section>
+
+        <section id="routes" class="section">
+          <div class="section-heading">
+            <span>Каталог</span>
+            <h2>Идеи маршрутов</h2>
+          </div>
+
+          <div class="filter-bar" aria-label="Фильтр маршрутов">
+            <button
+              v-for="filter in routeFilters"
+              :key="filter"
+              type="button"
+              :class="{ active: activeRouteFilter === filter }"
+              @click="activeRouteFilter = filter"
+            >
+              {{ filter }}
+            </button>
+          </div>
+
+          <div class="route-grid" aria-live="polite">
+            <article v-for="route in filteredRoutes" :key="route.title" class="route-card">
+              <div class="route-card__top">
+                <span>{{ route.type }}</span>
+                <strong>{{ route.price }}</strong>
+              </div>
+              <h3>{{ route.title }}</h3>
+              <p>{{ route.description }}</p>
+              <ul>
+                <li v-for="tag in route.tags" :key="tag">{{ tag }}</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section id="reviews" class="section reviews-layout">
+          <div class="review-card">
+            <p>“{{ activeReview.text }}”</p>
+            <div>
+              <strong>{{ activeReview.name }}</strong>
+              <span>{{ activeReview.route }}</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-heading">
+              <span>Отзывы</span>
+              <h2>Сценарии проверены людьми</h2>
+            </div>
+            <div class="review-controls">
+              <button
+                v-for="(review, index) in reviews"
+                :key="review.name"
+                type="button"
+                :class="{ active: activeReviewIndex === index }"
+                @click="activeReviewIndex = index"
+                :aria-label="`Показать отзыв ${review.name}`"
+              ></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="section faq-section">
+          <div class="section-heading">
+            <span>FAQ</span>
+            <h2>Вопросы перед поездкой</h2>
+          </div>
+
+          <div class="faq-list">
+            <article v-for="(item, index) in faqs" :key="item.question">
+              <button type="button" @click="openFaq = openFaq === index ? null : index">
+                <span>{{ item.question }}</span>
+                <span>{{ openFaq === index ? '−' : '+' }}</span>
+              </button>
+              <p v-show="openFaq === index">{{ item.answer }}</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="contact" class="section contact-layout">
+          <div>
+            <div class="section-heading">
+              <span>Заявка</span>
+              <h2>Получить подборку маршрутов</h2>
+            </div>
+            <p class="section-copy">
+              Оставь контакты и коротко опиши поездку. Мы подберем несколько сценариев под твой темп,
+              бюджет и формат отдыха.
+            </p>
+          </div>
+
+          <form class="contact-form" @submit.prevent="submitForm">
+            <label>
+              <span>Имя</span>
+              <input v-model.trim="form.name" type="text" placeholder="Алексей" />
+            </label>
+            <label>
+              <span>Email</span>
+              <input v-model.trim="form.email" type="email" placeholder="mail@example.com" />
+            </label>
+            <label>
+              <span>Что хочется увидеть?</span>
+              <textarea v-model.trim="form.message" rows="4" placeholder="Маршрут на 2 дня у воды"></textarea>
+            </label>
+            <button class="button button--primary" type="submit">Отправить заявку</button>
+            <p class="form-message" :class="{ success: formStatus.type === 'success' }" aria-live="polite">
+              {{ formStatus.text }}
+            </p>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="./src/main.js"></script>
+  </body>
+</html>
