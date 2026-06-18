@@ -137,8 +137,8 @@ a {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(430px, 1.22fr);
-  gap: 34px;
+  grid-template-columns: minmax(430px, 0.78fr) minmax(500px, 1fr);
+  gap: clamp(56px, 6vw, 104px);
   align-items: center;
   width: min(1160px, calc(100% - 32px));
   min-height: min(730px, calc(100vh - 118px));
@@ -147,7 +147,7 @@ a {
 }
 
 .hero__content {
-  max-width: 610px;
+  max-width: 560px;
 }
 
 .eyebrow,
@@ -173,8 +173,8 @@ p {
 }
 
 h1 {
-  max-width: 12ch;
-  font-size: clamp(3rem, 7vw, 6.1rem);
+  max-width: 10.5ch;
+  font-size: clamp(3rem, 6vw, 5.45rem);
   line-height: 0.98;
   letter-spacing: 0;
 }
@@ -228,6 +228,8 @@ h1 {
 
 .hero__media {
   margin: 0;
+  width: min(100%, 760px);
+  justify-self: end;
 }
 
 .hero__media img {
